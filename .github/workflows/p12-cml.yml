@@ -24,4 +24,4 @@ jobs:
           CML_REPORT: ${{ inputs.report }}
         run: |
           printf '%s\n' "$CML_REPORT" > report.md
-          cml comment create --target="commit/$REVISION" --publish=false report.md
+          cml comment create --repo="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" --target="commit/$REVISION" --publish=false report.md
