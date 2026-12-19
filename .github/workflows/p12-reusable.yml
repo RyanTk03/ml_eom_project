@@ -1,0 +1,81 @@
+name: P12 reusable CI
+on:
+  workflow_call:
+    outputs:
+      report:
+        description: Aggregate score table
+        value: ${{ jobs.quality.outputs.report }}
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: P12 quality gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      report: ${{ steps.gate.outputs.report }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Reproduce the pipeline and run tests
+        run: |
+          python -m pip install -r requirements-dev.txt
+          if [ ! -d .dvc ]; then dvc init --no-scm; fi
+          dvc repro --force
+          python -m pytest -q
+      - name: Evaluate platform and project quality policy
+        id: gate
+        run: |
+          python - <<'PY'
+          import json
+          import math
+          import os
+          from pathlib import Path
+          import yaml
+
+          def read_mapping(value, name):
+              if not isinstance(value, dict):
+                  raise ValueError(f"{name} must be a mapping")
+              return value
+
+          def unit(value, name):
+              if type(value) not in (int, float) or not math.isfinite(value) or not 0 <= value <= 1:
+                  raise ValueError(f"{name} must be a finite number between 0 and 1")
+              return value
+
+          floor = {"accuracy": 0.70, "f1": 0.70}
+          profile = read_mapping(yaml.safe_load(Path("quality.yaml").read_text()), "quality.yaml")
+          thresholds = read_mapping(profile.get("thresholds"), "thresholds")
+          if set(thresholds) - set(floor):
+              raise ValueError("unsupported threshold key")
+          metrics = read_mapping(json.loads(Path("reports/metrics.json").read_text()), "metrics")
+          rows = ["| Metric | Score | Minimum | Decision |", "|---|---:|---:|---|"]
+          passed = True
+          for name, minimum in floor.items():
+              score = unit(metrics.get(name), name)
+              threshold = max(minimum, unit(thresholds.get(name, minimum), f"threshold {name}"))
+              passed &= score >= threshold
+              rows.append(f"| {name} | {score:.4f} | {threshold:.4f} | {'PASS' if score >= threshold else 'FAIL'} |")
+          report = "\n".join(["## P12 model quality", *rows]) + "\n"
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              summary.write(report)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write(f"report<<P12_REPORT_END\n{report}P12_REPORT_END\n")
+          raise SystemExit(not passed)
+          PY
+      - name: Archive aggregate model metrics
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: p12-quality-metrics
+          path: reports/metrics.json
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Verify deployment image builds
+        run: docker build --tag p12-candidate .
