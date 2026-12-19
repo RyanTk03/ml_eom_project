@@ -50,7 +50,7 @@ export default function NewProjectPage() {
     mutationFn: createProject,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["projects"] });
-      router.push("/projects");
+      router.push(userDashboardLinks.viewProjects);
     },
   });
 

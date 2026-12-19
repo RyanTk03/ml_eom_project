@@ -1,0 +1,92 @@
+schema: '2.0'
+stages:
+  ingest:
+    cmd: python -m src.ingest
+    deps:
+    - path: src/ingest.py
+      hash: md5
+      md5: 450dc124d073e20e71a36b83c587fdc7
+      size: 73
+    - path: src/pipeline.py
+      hash: md5
+      md5: ab74726a3e743a1e19c09d49c566380b
+      size: 2548
+    params:
+      params.yaml:
+        dataset: digits_even
+    outs:
+    - path: data/raw.npz
+      hash: md5
+      md5: 8b901fc0ec18ab3367af11d64794be45
+      size: 74397
+  prepare:
+    cmd: python -m src.prepare
+    deps:
+    - path: data/raw.npz
+      hash: md5
+      md5: 8b901fc0ec18ab3367af11d64794be45
+      size: 74397
+    - path: src/pipeline.py
+      hash: md5
+      md5: ab74726a3e743a1e19c09d49c566380b
+      size: 2548
+    - path: src/prepare.py
+      hash: md5
+      md5: 4b51c912d6dc61133e24e01e08c3408a
+      size: 75
+    params:
+      params.yaml:
+        seed: 42
+        test_size: 0.25
+    outs:
+    - path: data/split.npz
+      hash: md5
+      md5: 90736134564e35e76943e6bdd867192d
+      size: 75772
+  train:
+    cmd: python -m src.train
+    deps:
+    - path: data/split.npz
+      hash: md5
+      md5: 90736134564e35e76943e6bdd867192d
+      size: 75772
+    - path: src/pipeline.py
+      hash: md5
+      md5: ab74726a3e743a1e19c09d49c566380b
+      size: 2548
+    - path: src/train.py
+      hash: md5
+      md5: 8d82db1d09f70981ca6aa62e7a0ee870
+      size: 71
+    params:
+      params.yaml:
+        seed: 42
+    outs:
+    - path: models/model.joblib
+      hash: md5
+      md5: e26cc2c155d51bb6ab5fd8074113b7e5
+      size: 3409
+  evaluate:
+    cmd: python -m src.evaluate
+    deps:
+    - path: data/split.npz
+      hash: md5
+      md5: 90736134564e35e76943e6bdd867192d
+      size: 75772
+    - path: models/model.joblib
+      hash: md5
+      md5: e26cc2c155d51bb6ab5fd8074113b7e5
+      size: 3409
+    - path: src/evaluate.py
+      hash: md5
+      md5: fea596ad0362d8ee448df2709d0a497b
+      size: 77
+    - path: src/pipeline.py
+      hash: md5
+      md5: ab74726a3e743a1e19c09d49c566380b
+      size: 2548
+    outs:
+    - path: reports/metrics.json
+      hash: md5
+      md5: d8467365fdde961338aca052a97f8e4d
+      size: 138

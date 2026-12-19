@@ -1,0 +1,27 @@
+name: P12 CML publishing
+on:
+  workflow_call:
+    inputs:
+      report:
+        type: string
+        required: true
+
+jobs:
+  cml:
+    name: Publish CML result on trusted main
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+      pull-requests: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: iterative/setup-cml@v2
+      - name: Post aggregate score summary
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REVISION: ${{ github.sha }}
+          CML_REPORT: ${{ inputs.report }}
+        run: |
+          printf '%s\n' "$CML_REPORT" > report.md
+          cml comment create --repo="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" --target="commit/$REVISION" --publish=false report.md

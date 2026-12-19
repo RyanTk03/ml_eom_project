@@ -1,0 +1,91 @@
+{
+  "title": "P12 – Supervision multi-projets",
+  "uid": "p12-two-projects",
+  "schemaVersion": 39,
+  "version": 1,
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "API disponibles",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "p12-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up{job=\"models-p12\"}",
+          "legendFormat": "{{project}} {{outcome}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "p12-prom"
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Prédictions cumulées",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "p12-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (project, outcome) (p12_predictions_total)",
+          "legendFormat": "{{project}} {{outcome}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "p12-prom"
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Latence p95 modèle (secondes)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "p12-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95,sum by (project,le) (rate(p12_inference_seconds_bucket[5m])))",
+          "legendFormat": "{{project}} {{outcome}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "p12-prom"
+          }
+        }
+      ]
+    }
+  ]
+}

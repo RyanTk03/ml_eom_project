@@ -1,18 +1,14 @@
-import { Octokit, type RestEndpointMethodTypes } from "@octokit/rest";
+import { Octokit } from "@octokit/rest";
+import { buildRepoPlan, type RepoRequest } from "./repository-plan";
 
-export const createGithubRepo = async (token: string, params: { repoName: string; private: boolean; org?: string; description?: string }) => {
+export const createGithubRepo = async (token: string, params: RepoRequest) => {
   const octokit = new Octokit({ auth: token });
-
-  const common = {
-    name: params.repoName,
-    private: params.private,
-    description: params.description,
-    auto_init: true,
-  };
-
-  const { data } = params.org
-    ? await octokit.rest.repos.createInOrg({ org: params.org, ...common })
-    : await octokit.rest.repos.createForAuthenticatedUser(common);
+  const plan = buildRepoPlan(params);
+  const { data } = plan.kind === "template"
+    ? await octokit.rest.repos.createUsingTemplate(plan.args)
+    : plan.kind === "organization"
+      ? await octokit.rest.repos.createInOrg(plan.args)
+      : await octokit.rest.repos.createForAuthenticatedUser(plan.args);
 
   return {
     githubRepoId: data.id,
