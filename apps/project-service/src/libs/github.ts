@@ -3,20 +3,18 @@ import env from "./env";
 import { GithubRepositoryRef } from "../types/repository";
 import { PLATFORM_TEAMS } from "./constants";
 import pRetry from "p-retry";
+import { buildRepoPlan, type RepoRequest } from "./repository-plan";
 
 const isNotFound = (e: unknown) => (e as { status?: number }).status === 404;
 
-export const createGithubRepo = async (token: string, params: { repoName: string; private: boolean; org?: string; description?: string }) => {
+export const createGithubRepo = async (token: string, params: RepoRequest) => {
   const octokit = new Octokit({ auth: token });
-
-  const { data } = await octokit.rest.repos.createUsingTemplate({
-    owner: params.org || env.GITHUB_USERNAME,
-    template_owner: env.ML_PROJECT_TEMPLATE_GITHUB_OWNER,
-    template_repo: env.ML_PROJECT_TEMPLATE_GITHUB_REPO,
-    name: params.repoName,
-    private: params.private,
-    description: params.description,
-  });
+  const plan = buildRepoPlan(params);
+  const { data } = plan.kind === "template"
+    ? await octokit.rest.repos.createUsingTemplate(plan.args)
+    : plan.kind === "organization"
+      ? await octokit.rest.repos.createInOrg(plan.args)
+      : await octokit.rest.repos.createForAuthenticatedUser(plan.args);
 
   return {
     githubRepoId: data.id,

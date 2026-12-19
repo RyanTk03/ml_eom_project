@@ -7,7 +7,7 @@ export const dbConnection = async (server: FastifyInstance) => {
     const dbUrl = env.DATABASE_URL;
 
     await connect(dbUrl);
-    server.log.info(`Connected to ${dbUrl}`);
+    server.log.info("Project database connected");
   } catch (error) {
     server.log.error(error);
   }

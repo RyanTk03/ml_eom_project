@@ -1,0 +1,4 @@
+risk_level: standard
+owner: p12-team
+thresholds:
+  f1: 0.80

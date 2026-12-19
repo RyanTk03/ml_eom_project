@@ -78,9 +78,11 @@ class Env {
   public GITHUB_ACCESS_TOKEN!: string;
 
   public GITHUB_USERNAME!: string;
-
-  public ML_PROJECT_TEMPLATE_GITHUB_REPO!: string;
-  public ML_PROJECT_TEMPLATE_GITHUB_OWNER!: string;
+  public GITHUB_TEMPLATE_OWNER?: string;
+  public GITHUB_TEMPLATE_REPO?: string;
+  public P12_PROVISIONER_IDS: string[] = [];
+  public P12_GITHUB_ORGS: string[] = [];
+  public P12_ALLOW_PUBLIC_REPOS = false;
 
   load(source: Source) {
     this.NODE_ENV = readOneOf(source, 'NODE_ENV', ['development', 'production', 'test'], 'development');
@@ -94,9 +96,15 @@ class Env {
     this.GITHUB_ACCESS_TOKEN = readString(source, 'GITHUB_ACCESS_TOKEN');
 
     this.GITHUB_USERNAME = readString(source, 'GITHUB_USERNAME');
-
-    this.ML_PROJECT_TEMPLATE_GITHUB_REPO = readString(source, 'ML_PROJECT_TEMPLATE_GITHUB_REPO')
-    this.ML_PROJECT_TEMPLATE_GITHUB_OWNER = readString(source, 'ML_PROJECT_TEMPLATE_GITHUB_OWNER')
+    this.GITHUB_TEMPLATE_OWNER = raw(source, 'GITHUB_TEMPLATE_OWNER');
+    this.GITHUB_TEMPLATE_REPO = raw(source, 'GITHUB_TEMPLATE_REPO');
+    const csv = (key: string) => (raw(source, key) ?? '').split(',').map(v => v.trim()).filter(Boolean);
+    this.P12_PROVISIONER_IDS = csv('P12_PROVISIONER_IDS');
+    this.P12_GITHUB_ORGS = csv('P12_GITHUB_ORGS');
+    this.P12_ALLOW_PUBLIC_REPOS = readBoolean(source, 'P12_ALLOW_PUBLIC_REPOS', false);
+    if (Boolean(this.GITHUB_TEMPLATE_OWNER) !== Boolean(this.GITHUB_TEMPLATE_REPO)) {
+      throw new Error('GITHUB_TEMPLATE_OWNER et GITHUB_TEMPLATE_REPO doivent être définies ensemble.');
+    }
   }
 }
 
