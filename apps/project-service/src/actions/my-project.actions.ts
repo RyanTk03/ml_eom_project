@@ -2,7 +2,7 @@ import type { CreateProjectRequestBody } from "@ml-eom/shared-types/requests-bod
 import { Project, ProjectDoc } from "../models/project.model";
 import { AccessTokenPayloadData } from "@ml-eom/shared-types";
 import UnauthorizedAction from "../errors/unauthorized-action";
-import { createGithubRepo } from "../libs/github";
+import { configureGithubRepo, createGithubRepo } from "../libs/github";
 import env from "../libs/env";
 import ConflictError from "../errors/conflict";
 import pRetry from "p-retry";
@@ -17,7 +17,7 @@ export const createMyProject = async (data: CreateProjectRequestBody, authentica
   try {
     project = await Project.create({
       name: data.name,
-      owner: data.org ?? env.GITHUB_USERNAME,
+      owner: data.org || env.GITHUB_USERNAME,
       repoName: data.repoName,
       org: data.org,
       private: data.private,
@@ -39,6 +39,7 @@ export const createMyProject = async (data: CreateProjectRequestBody, authentica
       description: data.description,
       org: data.org,
     });
+    await configureGithubRepo(env.GITHUB_ACCESS_TOKEN, { repoName: repo.repoName, org: data.org }, 1);
   } catch (error) {
     await Project.updateOne(
       { _id: project._id },
@@ -66,7 +67,6 @@ export const createMyProject = async (data: CreateProjectRequestBody, authentica
 };
 
 export const listMyProjects = async (authenticatedUser?: AccessTokenPayloadData) => {
-  console.log("auth", authenticatedUser);
   if (!authenticatedUser?.userId) {
     throw new UnauthorizedAction();
   }
@@ -75,7 +75,7 @@ export const listMyProjects = async (authenticatedUser?: AccessTokenPayloadData)
     createdBy: authenticatedUser.userId,
   });
 
-  return projects.map(project => project.toObject);
+  return projects.map(project => project.toObject());
 }
 
 export const getOneOfMyProject = () => {

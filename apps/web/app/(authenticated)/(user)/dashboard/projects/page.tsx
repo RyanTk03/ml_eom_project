@@ -222,7 +222,7 @@ export default function ProjectsPage() {
               return (
                 <Link
                   key={slug}
-                  href={`/projects/${encodeURIComponent(slug)}`}
+                  href={`/dashboard/projects/${encodeURIComponent(slug)}`}
                   className="group rounded-xl border border-subtle bg-surface p-5 hover:border-accent/50 transition-all flex flex-col justify-between gap-4"
                 >
                   <div className="space-y-3">

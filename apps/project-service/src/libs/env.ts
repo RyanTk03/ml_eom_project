@@ -79,6 +79,9 @@ class Env {
 
   public GITHUB_USERNAME!: string;
 
+  public ML_PROJECT_TEMPLATE_GITHUB_REPO!: string;
+  public ML_PROJECT_TEMPLATE_GITHUB_OWNER!: string;
+
   load(source: Source) {
     this.NODE_ENV = readOneOf(source, 'NODE_ENV', ['development', 'production', 'test'], 'development');
     this.PORT = readNumber(source, 'PORT', 8084);
@@ -91,6 +94,9 @@ class Env {
     this.GITHUB_ACCESS_TOKEN = readString(source, 'GITHUB_ACCESS_TOKEN');
 
     this.GITHUB_USERNAME = readString(source, 'GITHUB_USERNAME');
+
+    this.ML_PROJECT_TEMPLATE_GITHUB_REPO = readString(source, 'ML_PROJECT_TEMPLATE_GITHUB_REPO')
+    this.ML_PROJECT_TEMPLATE_GITHUB_OWNER = readString(source, 'ML_PROJECT_TEMPLATE_GITHUB_OWNER')
   }
 }
 

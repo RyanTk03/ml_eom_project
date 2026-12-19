@@ -50,7 +50,7 @@ export default function NewProjectPage() {
     mutationFn: createProject,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["projects"] });
-      router.push("/projects");
+      router.push(userDashboardLinks.viewProjects);
     },
   });
 
@@ -66,7 +66,7 @@ export default function NewProjectPage() {
       <header className="sticky top-0 z-40 border-b border-subtle/80 bg-canvas/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-6">
           <div className="flex items-center gap-4">
-            <Link href="/" className="flex items-center gap-2.5">
+            <Link href={userDashboardLinks.viewProjects} className="flex items-center gap-2.5">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent/15 border border-accent/40 text-accent">
                 <Layers className="h-4 w-4" />
               </div>
@@ -76,7 +76,7 @@ export default function NewProjectPage() {
             </Link>
             <span className="text-subtle">/</span>
             <Link
-              href="/projects"
+              href={userDashboardLinks.viewProjects}
               className="font-mono text-xs uppercase tracking-wider text-secondary hover:text-primary transition-colors"
             >
               Projects
@@ -135,6 +135,7 @@ export default function NewProjectPage() {
                   placeholder="modelforge-org"
                   icon={Building2}
                   error={errors.org?.message}
+                  required={false}
                   {...register("org")}
                 />
               </div>

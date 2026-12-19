@@ -10,7 +10,6 @@ const verifyAndDecodeToken = (req: FastifyRequest) => {
     return null;
   }
 
-  
   // decode token
   const decodedToken = jwt.verify(token, env.ACCESS_TOKEN_PUBLIC_KEY) as (JwtPayload & { data: AccessTokenPayloadData });
   if (!decodedToken.data.userId || !decodedToken.data.email) {
