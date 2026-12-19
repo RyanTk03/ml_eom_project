@@ -68,7 +68,7 @@ export const updateAuthenticatedUser = async (data: UserUpdateRequestBody, autho
   }
 
   const response = (await getSession(authorizationHeader));
-  console.log(response.data);
+
   const session = response.data.session
   const me = await User.findById(session.userId);
 

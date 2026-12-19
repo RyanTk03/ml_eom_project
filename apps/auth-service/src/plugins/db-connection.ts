@@ -7,7 +7,7 @@ export const dbConnection: FastifyPluginCallback = async (server: FastifyInstanc
     const dbUrl = env.DATABASE_URL;
 
     await connect(dbUrl);
-    server.log.info(`Connected to ${dbUrl}`);
+    server.log.info("Database connected");
   } catch (error) {
     server.log.error(error);
   }

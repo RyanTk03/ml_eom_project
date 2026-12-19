@@ -1,4 +1,5 @@
 import bcrypt from "bcrypt";
+import { Types } from "mongoose";
 import { AuthDetails } from "../models/auth-details.model";
 import InvalidAuthCredentials from "../errors/InvalidAuthCredentials";
 import { decode, encode } from "../libs/tokens-manager";
@@ -15,7 +16,7 @@ export const login = async (credentials: LoginRequestBody) => {
     throw new InvalidAuthCredentials();
   }
 
-  const tokens = encode({ email: authDetails.email, role: authDetails.role, userId: authDetails.userId });
+  const tokens = encode({ email: authDetails.email, role: authDetails.role, userId: String(authDetails.userId) });
 
   return {
     accessToken: tokens.accessToken,
@@ -62,7 +63,7 @@ export const refresh = async (refreshToken?: string) => {
   const tokens = encode({
     email: authDetails.email,
     role: authDetails.role,
-    userId: authDetails.userId,
+    userId: String(authDetails.userId),
   });
 
   authDetails.refreshTokenId = tokens.artifacts.jwtid;
@@ -103,7 +104,7 @@ export const register = async (requestAuthDetails: RegisterRequestBody) => {
 
   authDetails.email = requestAuthDetails.email;
   authDetails.password = bcrypt.hashSync(requestAuthDetails.password, 10);
-  authDetails.userId = userResquestResponse.data.user._id;
+  authDetails.userId = new Types.ObjectId(userResquestResponse.data.user._id);
 
   await authDetails.save();
 
