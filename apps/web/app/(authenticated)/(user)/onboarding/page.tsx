@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Layers, ArrowRight, User } from "lucide-react";
@@ -12,6 +13,7 @@ import { updateUser } from "@/api/endpoints/user";
 import { userDashboardLinks } from "@/libs/links";
 
 export default function OnboardingPage() {
+  const router = useRouter();
   const {
     register,
     handleSubmit,
@@ -24,13 +26,13 @@ export default function OnboardingPage() {
     const userResponse = await updateUser(data);
 
     if (userResponse.data.data.user) {
-      return navigation.navigate(userDashboardLinks.viewProjects);
+      return router.push(userDashboardLinks.viewProjects);
     }
   };
 
   return (
     <div className="min-h-screen bg-canvas bg-telemetry-grid flex flex-col justify-center py-12 px-6 relative overflow-hidden">
-      {/* Halo lumineux supérieur */}
+      {/* Halo lumineux supÃ©rieur */}
       <div className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 h-[450px] w-[800px] rounded-full bg-accent/10 blur-[120px]" />
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md relative z-10">
@@ -47,7 +49,7 @@ export default function OnboardingPage() {
 
         <div className="flex justify-center mb-3">
           <span className="rounded-full border border-subtle bg-surface px-3 py-1 font-mono text-xs text-accent">
-            LAST STEP • PROFILE SETUP
+            LAST STEP â€¢ PROFILE SETUP
           </span>
         </div>
 

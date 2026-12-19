@@ -1,7 +1,9 @@
-import { Model, model, Schema, SchemaTypes } from "mongoose";
+import { Model, model, Schema, SchemaTypes, Types } from "mongoose";
 import { AuthDetailsSchema } from "@ml-eom/shared-types/database-schema";
 
-export const authDetailsSchema = new Schema<AuthDetailsSchema>({
+type AuthDetailsDoc = Omit<AuthDetailsSchema, "_id" | "userId"> & { _id: Types.ObjectId; userId: Types.ObjectId };
+
+export const authDetailsSchema: Schema<AuthDetailsDoc> = new Schema<AuthDetailsDoc>({
   email: {
     type: String,
     minLength: 3,
@@ -38,4 +40,4 @@ export const authDetailsSchema = new Schema<AuthDetailsSchema>({
   },
 }, { timestamps: true });
 
-export const AuthDetails = model<AuthDetailsSchema, Model<AuthDetailsSchema>>("AuthDetails", authDetailsSchema);
+export const AuthDetails: Model<AuthDetailsDoc> = model<AuthDetailsDoc>("AuthDetails", authDetailsSchema);
