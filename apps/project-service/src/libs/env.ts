@@ -78,6 +78,8 @@ class Env {
   public GITHUB_ACCESS_TOKEN!: string;
 
   public GITHUB_USERNAME!: string;
+  public GITHUB_TEMPLATE_OWNER?: string;
+  public GITHUB_TEMPLATE_REPO?: string;
 
   load(source: Source) {
     this.NODE_ENV = readOneOf(source, 'NODE_ENV', ['development', 'production', 'test'], 'development');
@@ -91,6 +93,11 @@ class Env {
     this.GITHUB_ACCESS_TOKEN = readString(source, 'GITHUB_ACCESS_TOKEN');
 
     this.GITHUB_USERNAME = readString(source, 'GITHUB_USERNAME');
+    this.GITHUB_TEMPLATE_OWNER = raw(source, 'GITHUB_TEMPLATE_OWNER');
+    this.GITHUB_TEMPLATE_REPO = raw(source, 'GITHUB_TEMPLATE_REPO');
+    if (Boolean(this.GITHUB_TEMPLATE_OWNER) !== Boolean(this.GITHUB_TEMPLATE_REPO)) {
+      throw new Error('GITHUB_TEMPLATE_OWNER et GITHUB_TEMPLATE_REPO doivent être définies ensemble.');
+    }
   }
 }
 

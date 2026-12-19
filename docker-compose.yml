@@ -74,6 +74,9 @@ services:
     build:
       context: .
       dockerfile: apps/project-service/Dockerfile
+    environment:
+      GITHUB_TEMPLATE_OWNER: ${GITHUB_TEMPLATE_OWNER:-}
+      GITHUB_TEMPLATE_REPO: ${GITHUB_TEMPLATE_REPO:-}
     restart: unless-stopped
     networks:
       - backend

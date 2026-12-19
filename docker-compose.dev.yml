@@ -110,6 +110,9 @@ services:
     volumes:
       - .:/app
       - project_node_modules:/app/node_modules
+    environment:
+      GITHUB_TEMPLATE_OWNER: ${GITHUB_TEMPLATE_OWNER:-}
+      GITHUB_TEMPLATE_REPO: ${GITHUB_TEMPLATE_REPO:-}
     restart: unless-stopped
     networks:
       - backend

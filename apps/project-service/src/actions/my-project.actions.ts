@@ -34,6 +34,10 @@ export const createMyProject = async (data: CreateProjectRequestBody, authentica
   let repo;
   try {
     repo = await createGithubRepo(env.GITHUB_ACCESS_TOKEN, {
+      owner: env.GITHUB_USERNAME,
+      template: env.GITHUB_TEMPLATE_OWNER && env.GITHUB_TEMPLATE_REPO
+        ? { owner: env.GITHUB_TEMPLATE_OWNER, repo: env.GITHUB_TEMPLATE_REPO }
+        : undefined,
       repoName: data.repoName,
       private: data.private,
       description: data.description,
