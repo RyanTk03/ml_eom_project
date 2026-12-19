@@ -65,8 +65,8 @@ export default function ProjectsPage() {
     }) ?? [];
   }, [response, search, visibilityFilter]);
 
-  const privateCount = response?.data.data.projects.filter((p) => Boolean(p.private)).length;
-  const publicCount = (response?.data.data.projects.length ?? privateCount ?? 0) - (privateCount ?? 0);
+  const privateCount = response?.data.data.projects.filter((p) => Boolean(p.private)).length ?? 0;
+  const publicCount = (response?.data.data.projects.length ?? 0) - privateCount;
 
   return (
     <div className="min-h-screen bg-canvas bg-telemetry-grid relative overflow-hidden">
@@ -219,12 +219,10 @@ export default function ProjectsPage() {
               const slug = getProjectSlug(project, index);
               const isPrivate = Boolean(project.private);
 
-              return (
-                <Link
-                  key={slug}
-                  href={`/dashboard/projects/${encodeURIComponent(slug)}`}
-                  className="group rounded-xl border border-subtle bg-surface p-5 hover:border-accent/50 transition-all flex flex-col justify-between gap-4"
-                >
+              const isReady = project.status === "ready" && /^[1-9][0-9]{0,19}$/.test(project.repoId ?? "");
+              const cardClass = "group rounded-xl border border-subtle bg-surface p-5 transition-all flex flex-col justify-between gap-4";
+              const content = (
+                <>
                   <div className="space-y-3">
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
@@ -238,7 +236,7 @@ export default function ProjectsPage() {
                           <div className="flex items-center gap-1.5 font-mono text-xs text-muted truncate">
                             <GitBranch className="h-3 w-3 shrink-0" />
                             <span className="truncate">
-                              {project.org ? `${project.org}/` : ""}
+                              {project.owner ? `${project.owner}/` : ""}
                               {project.repoName || "unlinked-repo"}
                             </span>
                           </div>
@@ -279,11 +277,17 @@ export default function ProjectsPage() {
                       )}
                     </span>
                     <span className="inline-flex items-center gap-1 group-hover:text-accent shrink-0 transition-colors">
-                      <span>Open</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" />
+                      <span>{isReady ? "Open" : project.status === "failed" ? "Provisioning failed" : "Not ready"}</span>
+                      {isReady && <ArrowUpRight className="h-3.5 w-3.5" />}
                     </span>
                   </div>
-                </Link>
+                </>
+              );
+              return isReady ? (
+                <Link key={slug} href={`/dashboard/projects/${encodeURIComponent(project.repoId!)}`}
+                  className={`${cardClass} hover:border-accent/50`}>{content}</Link>
+              ) : (
+                <article key={`${slug}-${index}`} className={cardClass}>{content}</article>
               );
             })}
           </div>

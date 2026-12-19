@@ -31,3 +31,24 @@ La démo historique dans `D:\ModelForge-Monitoring-Demo` a validé un seul servi
 - Vérifier dans un dépôt de test que les fichiers, la visibilité et le propriétaire sont corrects avant de l'annoncer comme intégré. Les tests locaux n'ont émis aucune requête de création de dépôt.
 
 Référence : [GitHub REST, création à partir d'un dépôt modèle](https://docs.github.com/en/rest/repos/repos#create-a-repository-using-a-template).
+
+## Consultation des dépôts depuis le portail
+
+Pour un projet `ready` dont l'utilisateur authentifié est le créateur enregistré,
+la page de détail consulte `GET /api/projects/me/:id` (`:id` = identifiant numérique
+GitHub). Le service vérifie l'appartenance du projet en base et confirme l'identité
+du dépôt sur GitHub avant de charger ses branches et PR ouvertes. Les données
+renvoyées sont limitées aux champs utiles. Les liens de revue ouvrent GitHub :
+le portail ne réalise ni approbation, ni fusion et ne transmet pas son jeton.
+
+La vue présente la branche par défaut, les étoiles, forks, branches et PR ouvertes.
+Au plus 100 branches et 100 PR sont chargées par requête ; les totaux sont signalés
+avec un « + » si une page suivante existe. L'indicateur de protection est celui
+fourni par GitHub, et ne signifie pas que toutes les règles qualité sont valides.
+Les projets non prêts n'ouvrent pas la page de détail. Les dépôts de démonstration
+créés hors du portail ne sont pas importés automatiquement.
+
+Valider sur deux projets créés via l'application : consulter les branches et PR,
+ouvrir un lien de revue, puis vérifier qu'un autre compte ModelForge n'accède
+pas au projet via son identifiant GitHub. La configuration et la revue des
+règles de gouvernance restent distinctes de cette vue en lecture seule.

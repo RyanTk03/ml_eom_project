@@ -2,6 +2,7 @@ import { CreateProjectRequestBody } from "@ml-eom/shared-types/requests-bodies/p
 import { parseRepoForm } from "../libs/repository-plan";
 import { HttpException } from "../libs/httpException";
 import { createMyProject, listMyProjects } from "../actions/my-project.actions";
+import { getMyProjectOverview } from "../actions/my-project-overview.actions";
 import { defineHandlers } from "../libs/handlersUtils"
 
 const myProjectHandlers = defineHandlers({
@@ -18,8 +19,10 @@ const myProjectHandlers = defineHandlers({
     return res.send({ data: { projects } });
   },
 
-  getOneOfMe: async (_req, res) => {
-    return res.code(501).send({ message: "Détail projet non implémenté." });
+  getOneOfMe: async (req, res) => {
+    const { id } = req.params as { id?: string };
+    const data = await getMyProjectOverview(id, req.userToken);
+    return res.send({ data });
   }
 });
 
