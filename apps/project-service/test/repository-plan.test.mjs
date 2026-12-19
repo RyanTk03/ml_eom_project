@@ -22,3 +22,21 @@ test("template generation keeps the intended destination and visibility", () => 
     template_owner: "platform", template_repo: "ml-template", include_all_branches: false,
   });
 });
+
+import { canProvision, parseRepoForm } from "../src/libs/repository-plan.ts";
+
+test("repo form rejects unknown fields, malformed names and non-boolean visibility", () => {
+  const request = { name: "Demo", repoName: "demo-a", private: true, org: "" };
+  assert.equal(parseRepoForm(request).org, undefined);
+  for (const extra of [{ repoName: "../no" }, { private: "true" }, { template: {} }]) {
+    assert.equal(parseRepoForm({ ...request, ...extra }), null);
+  }
+});
+
+test("provisioning is closed by default and limited to allowed users and destinations", () => {
+  const policy = { operators: ["ok"], organizations: ["Team"], allowPublic: false };
+  assert.equal(canProvision("ok", { org: "team", private: true }, policy), true);
+  assert.equal(canProvision("other", { private: true }, policy), false);
+  assert.equal(canProvision("ok", { org: "other", private: true }, policy), false);
+  assert.equal(canProvision("ok", { private: false }, policy), false);
+});

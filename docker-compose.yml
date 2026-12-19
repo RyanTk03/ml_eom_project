@@ -77,6 +77,9 @@ services:
     environment:
       GITHUB_TEMPLATE_OWNER: ${GITHUB_TEMPLATE_OWNER:-}
       GITHUB_TEMPLATE_REPO: ${GITHUB_TEMPLATE_REPO:-}
+      P12_PROVISIONER_IDS: ${P12_PROVISIONER_IDS:-}
+      P12_GITHUB_ORGS: ${P12_GITHUB_ORGS:-}
+      P12_ALLOW_PUBLIC_REPOS: ${P12_ALLOW_PUBLIC_REPOS:-false}
     restart: unless-stopped
     networks:
       - backend
