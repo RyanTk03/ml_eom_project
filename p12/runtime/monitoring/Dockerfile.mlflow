@@ -1,0 +1,4 @@
+FROM python:3.11-slim
+RUN pip install --no-cache-dir mlflow==2.22.0 && mkdir -p /state && useradd -m tracker && chown tracker:tracker /state
+USER tracker
+CMD ["mlflow","server","--host","0.0.0.0","--port","5000","--backend-store-uri","sqlite:////state/mlflow.db","--serve-artifacts","--artifacts-destination","/state/artifacts"]

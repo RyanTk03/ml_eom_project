@@ -1,0 +1,22 @@
+stages:
+  ingest:
+    cmd: python -m src.ingest
+    deps: [src/ingest.py, src/pipeline.py]
+    params: [dataset]
+    outs: [data/raw.npz]
+  prepare:
+    cmd: python -m src.prepare
+    deps: [src/prepare.py, src/pipeline.py, data/raw.npz]
+    params: [seed, test_size]
+    outs: [data/split.npz]
+  train:
+    cmd: python -m src.train
+    deps: [src/train.py, src/pipeline.py, data/split.npz]
+    params: [seed]
+    outs: [models/model.joblib]
+  evaluate:
+    cmd: python -m src.evaluate
+    deps: [src/evaluate.py, src/pipeline.py, models/model.joblib, data/split.npz]
+    metrics:
+      - reports/metrics.json:
+          cache: false

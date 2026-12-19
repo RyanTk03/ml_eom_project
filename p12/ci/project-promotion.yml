@@ -1,0 +1,22 @@
+name: P12 approved promotion
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    uses: RyanTk03/ml_eom_project/.github/workflows/p12-reusable.yml@REPLACE_WITH_PLATFORM_FULL_COMMIT_SHA
+  promote:
+    needs: verify
+    if: github.ref == 'refs/heads/main'
+    environment: production
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record approved release candidate
+        env:
+          REVISION: ${{ github.sha }}
+        run: |
+          printf 'Approved model source revision: %s\n' "$REVISION" >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,22 @@
+name: P12 project checks
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    uses: RyanTk03/ml_eom_project/.github/workflows/p12-reusable.yml@REPLACE_WITH_PLATFORM_FULL_COMMIT_SHA
+  main-cml:
+    needs: validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    uses: RyanTk03/ml_eom_project/.github/workflows/p12-cml.yml@REPLACE_WITH_PLATFORM_FULL_COMMIT_SHA
+    with:
+      report: ${{ needs.validate.outputs.report }}
+    permissions:
+      contents: write
+      pull-requests: write
