@@ -7,7 +7,15 @@ impairs dans Digits. Démonstration technique seulement, pas une validation clin
 
 ## PowerShell (Python 3.11 et Docker Desktop)
 
-Dans ce dossier, suivez cet ordre :
+Dans ce dossier, avec Docker Desktop démarré :
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\Start-P12Demo.ps1
+```
+Ce script contrôle le démarrage, ajoute les deux exécutions dans MLflow et lance
+les vérifications. Relancer avec `-VerifyOnly` pour vérifier une pile existante
+sans reconstruire ou enregistrer de nouveaux runs.
+
+Équivalent manuel :
 ```powershell
 python export_projects.py
 docker compose config --quiet
